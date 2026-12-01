@@ -116,6 +116,19 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;
 @keyframes lbPanel{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 .lb-frame{position:relative;aspect-ratio:16/9;background:#0E0C0A;border:1px solid var(--line2);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 90px rgba(255,107,44,.12);overflow:hidden}
 .lb-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vp{position:absolute;inset:0;background:#000}
+.vp video{width:100%;height:100%;object-fit:contain;background:#000}
+.vp-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:var(--acc);box-shadow:0 0 60px rgba(255,107,44,.55);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .3s ease,transform .3s ease}
+.vp-big:hover{transform:scale(1.06)}
+.vp.playing .vp-big{opacity:0;pointer-events:none}
+.vp-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:28px 16px 12px;background:linear-gradient(0deg,rgba(7,6,5,.85),rgba(7,6,5,0));opacity:1;transition:opacity .4s ease}
+.vp.playing.idle .vp-bar{opacity:0}
+.vp-btn{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--ink);cursor:pointer}
+.vp-btn:hover,.vp-btn:focus-visible{color:var(--acc)}
+.vp-seek{flex:1;-webkit-appearance:none;appearance:none;height:3px;background:linear-gradient(90deg,var(--acc) var(--p,0%),rgba(237,230,216,.25) var(--p,0%));outline:none;cursor:pointer}
+.vp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px rgba(255,107,44,.7)}
+.vp-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--acc)}
+.vp-time{font-size:10px;color:var(--soft);white-space:nowrap}
 .lb-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
 /* testimonials */
 .q-big{margin:0;font-size:clamp(30px,3.6vw,48px);line-height:1.28;font-style:italic}
@@ -474,7 +487,7 @@ const work = [
 ];
 cats[0].blurb = work.length + ' pieces across four formats. The best ones lead.';
 const ghostOf = (w) => w.client.replace(/[\[\]@]/g, '').split(' ')[0];
-const thumbOf = (w) => w.yt ? 'https://i.ytimg.com/vi/' + w.yt + '/hqdefault.jpg' : '';
+const thumbOf = (w) => w.poster || (w.yt && !w.src ? 'https://i.ytimg.com/vi/' + w.yt + '/hqdefault.jpg' : '');
 let cat = 0, feat = work[0];
 const shown = () => work.filter((w) => cat === 0 || w.cat === cat);
 
@@ -540,12 +553,49 @@ $('strip').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') scro
 /* popup player */
 let lastFocus = null;
 const embedOf = (w) => w.yt ? 'https://www.youtube-nocookie.com/embed/' + w.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1' : (w.drive ? 'https://drive.google.com/file/d/' + w.drive + '/preview' : '');
+const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + two(s % 60); };
+const ICON = { play: '<path fill="currentColor" d="M7 4.5v15l12-7.5z"></path>', pause: '<path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"></path>', vol: '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2"></path>', mute: '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"></path>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"></path>' };
+const svg = (k, s) => '<svg aria-hidden="true" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24">' + ICON[k] + '</svg>';
+const ownPlayer = (w) => {
+  const f = $('lbFrame');
+  f.innerHTML = '<div class="vp" id="vp"><video id="vpv" src="' + esc(w.src) + '"' + (w.poster ? ' poster="' + esc(w.poster) + '"' : '') + ' playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>' +
+    '<button type="button" class="vp-big" id="vpBig" aria-label="Play">' + svg('play', 30).replace('currentColor', '#0A0A0A') + '</button>' +
+    '<div class="vp-bar"><button type="button" class="vp-btn" id="vpPlay" aria-label="Play">' + svg('play') + '</button>' +
+    '<input type="range" class="vp-seek" id="vpSeek" min="0" max="1000" value="0" aria-label="Seek">' +
+    '<span class="vp-time ui" id="vpTime">0:00 / 0:00</span>' +
+    '<button type="button" class="vp-btn" id="vpMute" aria-label="Mute">' + svg('vol') + '</button>' +
+    '<button type="button" class="vp-btn" id="vpFull" aria-label="Fullscreen">' + svg('full') + '</button></div></div>';
+  const vp = $('vp'), v = $('vpv'), seek = $('vpSeek');
+  let idleT = null;
+  const wake = () => { vp.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => vp.classList.add('idle'), 2200); };
+  const sync = () => {
+    const on = !v.paused;
+    vp.classList.toggle('playing', on);
+    $('vpPlay').innerHTML = svg(on ? 'pause' : 'play');
+    $('vpPlay').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  };
+  const toggle = () => { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  v.addEventListener('contextmenu', (e) => e.preventDefault());
+  v.addEventListener('click', toggle);
+  v.addEventListener('play', sync); v.addEventListener('pause', sync);
+  v.addEventListener('timeupdate', () => { const p = v.duration ? v.currentTime / v.duration : 0; seek.value = Math.round(p * 1000); seek.style.setProperty('--p', (p * 100) + '%'); $('vpTime').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration); });
+  v.addEventListener('loadedmetadata', () => { $('vpTime').textContent = '0:00 / ' + fmt(v.duration); });
+  seek.addEventListener('input', () => { if (v.duration) v.currentTime = seek.value / 1000 * v.duration; });
+  $('vpBig').addEventListener('click', toggle);
+  $('vpPlay').addEventListener('click', toggle);
+  $('vpMute').addEventListener('click', () => { v.muted = !v.muted; $('vpMute').innerHTML = svg(v.muted ? 'mute' : 'vol'); });
+  $('vpFull').addEventListener('click', () => { const el = vp; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
+  vp.addEventListener('mousemove', wake); vp.addEventListener('touchstart', wake, { passive: true });
+  toggle(); wake();
+};
 const fillLb = () => {
   const list = shown(), pos = list.indexOf(feat);
   $('lbMeta').textContent = (pos === -1 ? '' : two(pos + 1) + ' / ' + two(list.length) + ' · ') + feat.platform + ' · ' + feat.format;
   $('lbTitle').textContent = feat.title;
   $('lbClient').textContent = feat.client;
   $('lbOut').href = feat.href;
+  $('lbOut').hidden = !!feat.src;
+  if (feat.src) { ownPlayer(feat); return; }
   const src = embedOf(feat);
   $('lbFrame').innerHTML = '<div class="lb-fallback"><p class="ui" style="margin:0;font-size:10px;color:var(--mute)">Loading the player…</p><a class="ui btn btn-solid" style="font-size:11px;padding:16px 24px" target="_blank" rel="noopener" href="' + esc(feat.href) + '">Watch ' + esc(feat.platform === 'Drive' ? 'on Drive' : 'on YouTube') + '</a></div>' +
     (src ? '<iframe src="' + esc(src) + '" title="' + esc(feat.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' : '');
