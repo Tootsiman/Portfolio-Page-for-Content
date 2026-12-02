@@ -461,34 +461,35 @@ const cats = [
 const Y = (id) => ({ platform: 'YouTube', yt: id, href: 'https://youtu.be/' + id });
 const D = (id) => ({ platform: 'Drive', drive: id, href: 'https://drive.google.com/file/d/' + id + '/view' });
 const work = [
-  { cat: 3, title: 'Freename VSL', client: 'Freename', format: 'VSL', len: '1:55', ...Y('fs38EWjJNHo') },
-  { cat: 2, title: 'ICONOMI 2025 Recap', client: 'ICONOMI', format: 'Short', len: '1:23', ...Y('5Fj7sIcjiP4') },
   { cat: 1, title: 'Too Smart to Get SMS Scammed', client: 'TextMagic', format: 'Long', len: '6:07', ...Y('SAxuh4Ud3ak') },
+  { cat: 1, title: 'What Is RMM Software', client: 'MSP360', format: 'Long', len: '3:30', ...Y('gAS_TW44Gt8') },
   { cat: 1, title: 'MSP360 Software', client: 'MSP360', format: 'Long', len: '2:55', ...Y('KSc6VTkGWMA') },
   { cat: 1, title: 'ICONOMI AI', client: 'ICONOMI', format: 'Long', len: '4:09', ...Y('zI5aFWMFysk') },
-  { cat: 3, title: 'TextMagic Explainer', client: 'TextMagic', format: 'Animated', len: '0:53', ...Y('IIn8j2w9lBA') },
+  { cat: 1, title: 'OneDrive Backup', client: 'MSP360', format: 'Long', len: '3:04', ...Y('ZBXE0pGBNuw') },
+  { cat: 2, title: 'ICONOMI 2025 Recap', client: 'ICONOMI', format: 'Short', len: '1:23', ...Y('5Fj7sIcjiP4') },
   { cat: 2, title: 'Serenitas Probiotic', client: 'Serenitas · in Estonian', format: 'Short', len: '1:17', ...Y('325yhz0_chM') },
+  { cat: 2, title: 'B2B Service Demo', client: '[Client]', format: 'Short', len: '1:24', ...Y('jm8Bn68f9Ss') },
+  { cat: 2, title: 'Fintech Explainer', client: 'ICONOMI', format: 'Short', len: '1:25', ...Y('S60kyLTg5J8') },
+  { cat: 2, title: 'Biff', client: 'Serenitas', format: 'Short', len: '1:17', ...Y('GZEVdVjfEUo') },
+  { cat: 2, title: 'Freename Explainer', client: 'Freename', format: 'Short', len: '0:56', ...Y('hsz0sgd0udA') },
+  { cat: 2, title: 'Top 5 Real-World Assets Being Tokenized', client: '[Client]', format: 'Short', len: 'Short', ...D('1XLNqaHKS7wuqOZeFe97MB-5UIYzSGsTc') },
+  { cat: 3, title: 'Freename VSL', client: 'Freename', format: 'VSL', len: '1:55', ...Y('fs38EWjJNHo') },
+  { cat: 3, title: 'TextMagic Explainer', client: 'TextMagic', format: 'Animated', len: '0:53', ...Y('IIn8j2w9lBA') },
+  { cat: 3, title: 'TextMagic Short', client: 'TextMagic', format: 'Animated', len: '0:56', ...Y('pCyyDAz9Nyg') },
   { cat: 4, title: 'The Job Interview', client: 'Freename', format: 'Skit', len: 'Skit', ...D('17a2t71tGrpBWFcosGXbJVVaFHOh1pYdG') },
   { cat: 4, title: 'The Fortune Teller', client: 'Freename', format: 'Skit', len: 'Skit', ...D('15ceyU9KKGy5BxORi_Wj_ZZ-nGgJK_Vqg') },
-  { cat: 2, title: 'Freename Explainer', client: 'Freename', format: 'Short', len: '0:56', ...Y('hsz0sgd0udA') },
   { cat: 4, title: 'Future Me', client: 'Freename', format: 'Skit', len: 'Skit', ...D('1vpVM7z2mlEdc48PRJ_keOoCZ7RI5LeJ7') },
-  { cat: 2, title: 'Biff', client: 'Serenitas', format: 'Short', len: '1:17', ...Y('GZEVdVjfEUo') },
   { cat: 4, title: 'The Nerd Who Overcomplicates', client: '[Client]', format: 'Skit', len: 'Skit', ...D('1_K9HyQRbMkY9uVUnlKbaISPuGASJ96L9') },
-  { cat: 3, title: 'TextMagic Short', client: 'TextMagic', format: 'Animated', len: '0:56', ...Y('pCyyDAz9Nyg') },
-  { cat: 1, title: 'OneDrive Backup', client: 'MSP360', format: 'Long', len: '3:04', ...Y('ZBXE0pGBNuw') },
-  { cat: 1, title: 'What Is RMM Software', client: 'MSP360', format: 'Long', len: '3:30', ...Y('gAS_TW44Gt8') },
-  { cat: 2, title: 'B2B Service Demo', client: '[Client]', format: 'Short', len: '1:24', ...Y('jm8Bn68f9Ss') },
   { cat: 4, title: 'Mystery of 2160', client: '@0laviking', format: 'Original', len: 'Original', ...D('185-bE6GmENMGxJNpeWFelo6DbCkdR5lb') },
-  { cat: 2, title: 'Fintech Explainer', client: 'ICONOMI', format: 'Short', len: '1:25', ...Y('S60kyLTg5J8') },
-  { cat: 2, title: 'Top 5 Real-World Assets Being Tokenized', client: '[Client]', format: 'Short', len: 'Short', ...D('1XLNqaHKS7wuqOZeFe97MB-5UIYzSGsTc') },
-  { cat: 4, title: 'Life Is a Game', client: '@0laviking', format: 'Original', len: 'Original', ...D('19J2ECZIi1C0o267J1OeGBOYOwY1E9i5T') },
-  { cat: 2, title: '[Title]', client: '[Client]', format: 'Short', len: 'Short', ...D('1P2sUrOPDBXWzr_QHL0ixdpnpEmnRdyQ4') }
+  { cat: 4, title: 'Life Is a Game', client: '@0laviking', format: 'Original', len: 'Original', ...D('19J2ECZIi1C0o267J1OeGBOYOwY1E9i5T') }
 ];
+// Order of the "All work" tab (other tabs follow the order above).
+const allOrder = ['Freename VSL', 'ICONOMI 2025 Recap', 'What Is RMM Software', 'Too Smart to Get SMS Scammed', 'MSP360 Software', 'ICONOMI AI', 'TextMagic Explainer', 'Serenitas Probiotic', 'The Job Interview', 'The Fortune Teller', 'Freename Explainer', 'Future Me', 'Biff', 'The Nerd Who Overcomplicates', 'TextMagic Short', 'OneDrive Backup', 'B2B Service Demo', 'Mystery of 2160', 'Fintech Explainer', 'Top 5 Real-World Assets Being Tokenized', 'Life Is a Game'];
 cats[0].blurb = work.length + ' pieces across four formats. The best ones lead.';
 const ghostOf = (w) => w.client.replace(/[\[\]@]/g, '').split(' ')[0];
 const thumbOf = (w) => w.poster || (w.yt && !w.src ? 'https://i.ytimg.com/vi/' + w.yt + '/hqdefault.jpg' : '');
-let cat = 0, feat = work[0];
-const shown = () => work.filter((w) => cat === 0 || w.cat === cat);
+let cat = 0, feat = work.find((w) => w.title === allOrder[0]);
+const shown = () => cat === 0 ? allOrder.map((x) => work.find((w) => w.title === x)).filter(Boolean) : work.filter((w) => w.cat === cat);
 
 const setThumb = (img, w) => {
   const src = thumbOf(w);
