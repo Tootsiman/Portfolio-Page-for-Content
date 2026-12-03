@@ -110,6 +110,9 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;
 /* popup */
 .lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 24px 24px;animation:lbIn .35s ease both}
 .lb[hidden]{display:none!important}
+#soundBtn.nudge{border-color:#FF6B2C;color:#FF6B2C;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 6px rgba(255,107,44,.18)}}
+@media (prefers-reduced-motion:reduce){#soundBtn.nudge{animation:none}}
 @keyframes lbIn{from{opacity:0}to{opacity:1}}
 .lb-back{position:absolute;inset:0;border:0;padding:0;background:rgba(5,4,3,.93);backdrop-filter:blur(8px);cursor:zoom-out}
 .lb-panel{position:relative;width:min(1120px,100%);animation:lbPanel .55s cubic-bezier(.2,.8,.2,1) both}
@@ -434,17 +437,46 @@ setInterval(() => { const ms = Date.now() - t0, s = Math.floor(ms / 1000); $('tc
 /* hero light follows the cursor */
 document.querySelectorAll('.hero').forEach((h) => h.addEventListener('mousemove', (e) => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', (e.clientX - r.left) + 'px'); h.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
 
-/* hero video sound toggle */
+/* hero video sound: on by default, off once the hero scrolls out of view */
 const hv = $('heroVid');
 const tryPlay = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-document.querySelectorAll('video').forEach((v) => { v.muted = true; tryPlay(v); });
-$('soundBtn').addEventListener('click', () => {
-  hv.muted = !hv.muted; tryPlay(hv);
+document.querySelectorAll('video').forEach((v) => { if (v !== hv) { v.muted = true; tryPlay(v); } });
+let wantSound = true, heroInView = true, soundBlocked = false;
+const paintSound = () => {
   const on = !hv.muted;
   $('soundBtn').setAttribute('aria-pressed', on);
   $('soundLabel').textContent = on ? 'Sound off' : 'Sound on';
   $('soundIcon').setAttribute('d', on ? 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12' : 'M17 9l5 6M22 9l-5 6');
-});
+  $('soundBtn').classList.toggle('nudge', !on && wantSound && soundBlocked && heroInView);
+};
+const applySound = () => {
+  const lbOpen = $('lb') && !$('lb').hidden;
+  if (!(wantSound && heroInView && !lbOpen)) { hv.muted = true; if (!lbOpen) tryPlay(hv); paintSound(); return; }
+  hv.muted = false;
+  const p = hv.play();
+  const ok = () => { soundBlocked = false; paintSound(); };
+  const fail = () => { soundBlocked = true; hv.muted = true; tryPlay(hv); paintSound(); };
+  if (p && p.then) p.then(() => (hv.muted ? fail() : ok()), fail); else ok();
+};
+/* browsers only allow sound after a first tap/click/key, so retry on the first one */
+const firstTouch = (e) => {
+  if (e.target.closest && e.target.closest('#soundBtn')) return;
+  if (soundBlocked) applySound();
+};
+['pointerdown', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, firstTouch, { capture: true, passive: true }));
+$('soundBtn').addEventListener('click', () => { wantSound = hv.muted; applySound(); });
+/* in view = at least a third of the hero video is still on screen */
+const heroBox = hv.closest('.iris') || hv;
+const checkHero = () => {
+  const r = heroBox.getBoundingClientRect(), vh = innerHeight || document.documentElement.clientHeight;
+  const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+  const now = r.height > 0 && seen >= r.height * 0.33;
+  if (now !== heroInView) { heroInView = now; applySound(); }
+};
+let heroTick = 0;
+addEventListener('scroll', () => { if (!heroTick) heroTick = requestAnimationFrame(() => { heroTick = 0; checkHero(); }); }, { passive: true });
+addEventListener('resize', checkHero);
+heroInView = !heroInView; checkHero();
 
 /* brands */
 const logos = ['Finnair', 'Binance', 'Lidl', 'GANT', 'Tallink', 'Smartposti', 'Voestalpine', 'ICONOMI', 'Freename', 'MSP360', 'TextMagic', 'Serenitas', 'Welltech'];
@@ -601,7 +633,7 @@ const fillLb = () => {
     (src ? '<iframe src="' + esc(src) + '" title="' + esc(feat.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' : '');
 };
 const openLb = () => { lastFocus = document.activeElement; hv.pause(); fillLb(); $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); };
-const closeLb = () => { $('lb').hidden = true; $('lbFrame').innerHTML = ''; document.body.style.overflow = ''; tryPlay(hv); if (lastFocus) lastFocus.focus(); };
+const closeLb = () => { $('lb').hidden = true; $('lbFrame').innerHTML = ''; document.body.style.overflow = ''; applySound(); if (lastFocus) lastFocus.focus(); };
 const step = (d) => { const list = shown(); if (!list.length) return; const pos = Math.max(0, list.indexOf(feat)); feat = list[(pos + d + list.length) % list.length]; renderPlayer(); renderStrip(); fillLb(); };
 $('player').addEventListener('click', openLb);
 $('lbClose').addEventListener('click', closeLb);
